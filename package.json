@@ -1,5 +1,5 @@
 {
-  "name": "local-meeting-minutes",
+  "name": "meetquill",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
   },
   "build": {
     "appId": "com.local.meetingminutes",
-    "productName": "本地会议纪要助手",
+    "productName": "MeetQuill",
     "directories": {
       "output": "release"
     },

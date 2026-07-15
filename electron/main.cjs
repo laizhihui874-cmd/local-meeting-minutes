@@ -5,7 +5,9 @@ const { pathToFileURL } = require("node:url");
 let mainWindow = null;
 let backendModule = null;
 
-app.setName("本地会议纪要助手");
+const legacyUserDataPath = path.join(app.getPath("appData"), "本地会议纪要助手");
+app.setName("MeetQuill");
+app.setPath("userData", legacyUserDataPath);
 
 async function createWindow() {
   const serverUrl = await startBackend();
@@ -15,7 +17,7 @@ async function createWindow() {
     height: 820,
     minWidth: 980,
     minHeight: 680,
-    title: "本地会议纪要助手",
+    title: "MeetQuill",
     backgroundColor: "#f6f5f2",
     show: false,
     webPreferences: {

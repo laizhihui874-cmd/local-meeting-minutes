@@ -22,10 +22,10 @@ export function AboutDialog({ open, version = "0.1.0", onClose }: AboutDialogPro
 
         <div className="about-content">
           <div className="about-logo" aria-hidden="true">
-            纪要
+            MQ
           </div>
           <p className="about-version">v{version}</p>
-          <h2 id={titleId}>本地会议纪要助手</h2>
+          <h2 id={titleId}>MeetQuill</h2>
           <p className="about-line">这是一个本地运行的会议录音处理工具，用 Express 后端管理任务，用 OpenRouter 生成转写、会议纪要、行动项和结构化 JSON。</p>
 
           <div className="feature-grid">

@@ -24,6 +24,7 @@ npm-debug.log*
 /evaluation/
 /meetily/
 /docs/
+/documentation/
 /00-背景与范围.md
 /01-技术选型与数据存储.md
 /02-验收标准.md

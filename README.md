@@ -1,10 +1,18 @@
-# 本地会议纪要助手
+# MeetQuill
+
+> Private-first meeting transcription and minutes for long recordings and multi-speaker conversations.
 
 ## 项目简介
 
-本地会议纪要助手是一款面向长录音和多人会议的桌面应用。它可以使用本地 Qwen3-ASR 或 OpenRouter 完成转写，结合 pyannote、NeMo 处理匿名说话人和词级时间，并逐步生成原始稿、可选整理稿、会议纪要和行动项。
+MeetQuill 是一款面向长录音和多人会议的桌面应用。它可以使用本地 Qwen3-ASR 或 OpenRouter 完成转写，结合 pyannote、NeMo 处理匿名说话人和词级时间，并逐步生成原始稿、可选整理稿、会议纪要和行动项。
 
 项目优先保留完整原始转写，支持边处理边查看、阶段重试、说话人调整和媒体声音标记。本地数据、模型和运行记录默认留在用户电脑中；需要联网的处理阶段会单独说明。应用提供 React 工作台，也可以打包为 Electron 桌面软件。
+
+## 界面预览
+
+![MeetQuill 工作台](assets/screenshots/workbench.png)
+
+![导入录音](assets/screenshots/import-dialog.png)
 
 ## 主要功能
 
@@ -53,13 +61,6 @@ npm start
 开发模式下，任务默认写入 `data/jobs/<jobId>`，应用设置写入 `data/app-settings.json`，可读会议文档写入 `data/meetings`。Electron 版本把同样的目录结构放在系统分配的应用数据目录中。这些数据不会提交到 Git。
 
 OpenRouter 模式会上传音频片段和文字；本地 Qwen3-ASR 只替换转写阶段。启用 pyannote 或 NeMo 时，说话人分离在本机运行。Windows/Linux 的 NVIDIA 本地转写目前需要另行启动 OpenAI 兼容的 Transformers 服务。
-
-## 文档
-
-- [改造交接](documentation/handoff.md)：接手人员先看，说明当前状态、改造顺序、常用命令和已知问题。
-- [改造结构与流程](documentation/architecture.md)：后续结构和数据方案；处理步骤见 [flows.md](documentation/flows.md)。
-- [模型、配置与验收](documentation/automation.md)：模型权限；配置见 [variables.md](documentation/variables.md)，验收见 [tests.md](documentation/tests.md)。
-- [源码发布检查](documentation/publishing.md)：公开仓库允许提交的目录和发布前检查项。
 
 ## 源码发布范围
 

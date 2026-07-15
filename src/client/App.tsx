@@ -724,7 +724,7 @@ function DesktopTitleBar({
 
   return (
     <header className="desktop-titlebar" aria-label="应用工具栏">
-      <div className="desktop-title">本地会议纪要助手</div>
+      <div className="desktop-title">MeetQuill</div>
       <div className="desktop-center-controls">
         {mainView === "workspace" ? (
           <SegmentedControl
