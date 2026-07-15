@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>本地会议纪要助手 - 整理视图复刻</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231769ff'/%3E%3Ccircle cx='16' cy='16' r='7' fill='white'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ff4d4f'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --panel-2: #fbfcff;
+      --line: #dfe4ec;
+      --line-soft: #edf1f6;
+      --text: #111827;
+      --muted: #687386;
+      --subtle: #98a2b3;
+      --blue: #1769ff;
+      --blue-2: #0f5cf6;
+      --blue-soft: #eaf2ff;
+      --green: #23c465;
+      --purple: #8b5cf6;
+      --orange: #ff9f1c;
+      --red: #ff4d4f;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --shadow-small: 0 5px 16px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 52% 0%, rgba(255, 255, 255, 0.96) 0, rgba(247, 248, 251, 0.82) 38%, #f7f8fb 100%),
+        var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: default;
+      background: transparent;
+      color: inherit;
+    }
+
+    .app {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 88px minmax(0, 1fr);
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 380px 1fr 380px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      background: rgba(250, 251, 254, 0.85);
+      backdrop-filter: blur(18px);
+      padding: 0 26px 0 28px;
+    }
+
+    .chrome {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .traffic {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: block;
+    }
+
+    .dot.red { background: #ff5f57; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #28c840; }
+
+    .brand {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .mode-switch {
+      justify-self: center;
+      display: grid;
+      grid-template-columns: 140px 140px;
+      width: 280px;
+      height: 48px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .mode-switch button {
+      border-radius: 999px;
+      color: #1f2937;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .mode-switch .active {
+      background: #fff;
+      color: var(--blue);
+      box-shadow: var(--shadow-small);
+    }
+
+    .top-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tool-button {
+      height: 48px;
+      min-width: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      color: #172033;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      color: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 388px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      border-right: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(251, 252, 255, 0.96), rgba(245, 247, 251, 0.9)),
+        #f7f8fb;
+      padding: 24px 26px 22px;
+      overflow: hidden;
+    }
+
+    .primary-actions {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .record-button,
+    .import-button {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: 9px;
+      font-size: 17px;
+      font-weight: 650;
+    }
+
+    .record-button {
+      background: linear-gradient(180deg, #1b73ff, #1159f1);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(23, 105, 255, 0.22);
+    }
+
+    .record-ring {
+      width: 19px;
+      height: 19px;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+    }
+
+    .record-ring::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #ff4a4a;
+      display: block;
+    }
+
+    .import-button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #1d2939;
+      box-shadow: var(--shadow-small);
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      color: #687386;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .folder-list,
+    .recent-list,
+    .bottom-nav {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .folder-item,
+    .recent-item,
+    .bottom-item {
+      min-width: 0;
+      display: grid;
+      align-items: center;
+      color: #263247;
+    }
+
+    .folder-item {
+      grid-template-columns: 25px 1fr auto;
+      height: 44px;
+      padding: 0 2px 0 4px;
+      border-radius: 9px;
+      gap: 8px;
+    }
+
+    .folder-item .count {
+      color: #7b8798;
+      font-size: 14px;
+    }
+
+    .folder-icon {
+      width: 18px;
+      height: 15px;
+      border: 1.8px solid #8090a6;
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .folder-icon::before {
+      content: "";
+      width: 8px;
+      height: 4px;
+      border: 1.8px solid #8090a6;
+      border-bottom: 0;
+      border-radius: 3px 3px 0 0;
+      position: absolute;
+      left: 1px;
+      top: -6px;
+    }
+
+    .folder-item.active .folder-icon,
+    .folder-item.active .folder-icon::before {
+      border-color: var(--blue);
+    }
+
+    .add-line {
+      margin: 7px 0 28px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #516077;
+      font-size: 15px;
+    }
+
+    .add-line .plus {
+      font-size: 25px;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .recent-wrap {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .recent-list {
+      gap: 8px;
+    }
+
+    .recent-item {
+      grid-template-columns: 22px minmax(0, 1fr) auto;
+      min-height: 56px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      gap: 10px;
+    }
+
+    .recent-item.active {
+      background: linear-gradient(90deg, #eaf2ff, #edf4ff);
+      color: var(--blue);
+    }
+
+    .doc-icon {
+      width: 16px;
+      height: 20px;
+      border: 1.7px solid currentColor;
+      border-radius: 3px;
+      position: relative;
+      color: #4b5d75;
+    }
+
+    .doc-icon::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-top: 1.7px solid currentColor;
+      border-right: 1.7px solid currentColor;
+      position: absolute;
+      right: -1.7px;
+      top: -1.7px;
+      border-radius: 0 3px 0 0;
+      background: #fff;
+    }
+
+    .recent-item.green .doc-icon { color: #18aa65; }
+    .recent-item.orange .doc-icon { color: #ff9f1c; }
+    .recent-item.blue .doc-icon { color: var(--blue); }
+
+    .recent-main {
+      min-width: 0;
+    }
+
+    .recent-name {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15.5px;
+      font-weight: 580;
+    }
+
+    .recent-time {
+      display: block;
+      margin-top: 3px;
+      color: #7a8596;
+      font-size: 13.5px;
+      font-weight: 450;
+    }
+
+    .recent-item.active .recent-time {
+      color: #5677b1;
+    }
+
+    .recent-count {
+      color: #7b8798;
+      font-size: 14px;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--line-soft);
+      padding-top: 16px;
+    }
+
+    .bottom-item {
+      grid-template-columns: 24px 1fr;
+      height: 42px;
+      gap: 9px;
+      color: #42506a;
+      font-size: 15px;
+    }
+
+    .storage-bar {
+      height: 3px;
+      margin: 14px 0 8px;
+      border-radius: 999px;
+      background: #cfd6e3;
+      overflow: hidden;
+    }
+
+    .storage-bar span {
+      width: 22%;
+      height: 100%;
+      display: block;
+      background: linear-gradient(90deg, #27d17f, #69d2ff);
+    }
+
+    .storage-text {
+      color: #7b8798;
+      font-size: 13.5px;
+    }
+
+    .workspace {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      padding: 36px 34px 32px 40px;
+      overflow: hidden;
+    }
+
+    .meeting-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .meeting-title {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .meeting-title h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .star {
+      width: 21px;
+      height: 21px;
+      color: #69758a;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 16px;
+      color: #5d687b;
+      font-size: 15px;
+    }
+
+    .meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .doc-action {
+      height: 47px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 17px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      box-shadow: var(--shadow-small);
+      font-size: 15px;
+      font-weight: 700;
+      color: #1c2638;
+    }
+
+    .content-grid {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(470px, 0.9fr) minmax(600px, 1.28fr);
+      gap: 16px;
+    }
+
+    .transcript,
+    .summary-column {
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .transcript {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px;
+    }
+
+    .transcript-tools {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) 52px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .tabs {
+      height: 48px;
+      display: grid;
+      grid-template-columns: 100px 100px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .tabs button {
+      font-size: 16px;
+      font-weight: 650;
+      color: #313c51;
+      position: relative;
+    }
+
+    .tabs button.active {
+      color: var(--blue);
+    }
+
+    .tabs button.active::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 6px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .search {
+      height: 48px;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) 28px;
+      align-items: center;
+      gap: 6px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: #6b7586;
+    }
+
+    .search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #202a3d;
+      font-size: 15px;
+    }
+
+    .search input::placeholder {
+      color: #8a95a8;
+    }
+
+    .small-square {
+      width: 52px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: #1f2937;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .timeline {
+      min-height: 0;
+      overflow: hidden;
+      padding: 18px 0 0 8px;
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .line {
+      display: grid;
+      grid-template-columns: 78px 36px minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+      padding-right: 12px;
+      position: relative;
+    }
+
+    .time {
+      color: #7c8799;
+      font-size: 14px;
+      line-height: 36px;
+      text-align: right;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    .avatar.a1 {
+      background:
+        radial-gradient(circle at 52% 34%, #f1c8aa 0 18%, transparent 19%),
+        radial-gradient(circle at 50% 76%, #e9b888 0 28%, transparent 29%),
+        linear-gradient(150deg, #26384d 0 48%, #d9e4ef 49% 100%);
+    }
+
+    .avatar.a2 {
+      background:
+        radial-gradient(circle at 50% 34%, #f1c7b5 0 19%, transparent 20%),
+        radial-gradient(circle at 50% 78%, #232b34 0 30%, transparent 31%),
+        linear-gradient(150deg, #181a22 0 42%, #f0d6cf 43% 100%);
+    }
+
+    .avatar.a3 {
+      background:
+        radial-gradient(circle at 50% 32%, #e8ba99 0 20%, transparent 21%),
+        radial-gradient(circle at 48% 77%, #385160 0 29%, transparent 30%),
+        linear-gradient(150deg, #3e6171 0 45%, #d8e1e8 46% 100%);
+    }
+
+    .line-main {
+      min-width: 0;
+    }
+
+    .speaker-row {
+      height: 35px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .speaker {
+      font-size: 16px;
+      font-weight: 760;
+      color: #111827;
+    }
+
+    .host {
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #eaf2ff;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .line-text {
+      margin: 5px 0 0;
+      color: #111827;
+      font-size: 15.5px;
+      line-height: 1.72;
+      letter-spacing: 0;
+    }
+
+    .line-text a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .confidence {
+      align-self: start;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #f3f5f8;
+      color: #5f6b7e;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .line.highlight {
+      grid-template-columns: 78px minmax(0, 1fr) auto;
+      margin-left: -8px;
+      padding: 17px 18px 18px 8px;
+      border-radius: 10px;
+      background: #edf5ff;
+      box-shadow: inset 4px 0 0 var(--blue);
+    }
+
+    .line.highlight .time {
+      line-height: 36px;
+    }
+
+    .line.highlight .highlight-body {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .player {
+      height: 138px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--shadow-small);
+      padding: 22px 24px 16px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      column-gap: 16px;
+      row-gap: 16px;
+      align-items: center;
+    }
+
+    .play {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .play::before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 12px solid currentColor;
+      margin-left: 3px;
+    }
+
+    .duration {
+      color: #222c3d;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .duration span {
+      color: #7d8798;
+      font-weight: 600;
+    }
+
+    .speed {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #111827;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .wave {
+      grid-column: 1 / span 2;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      color: #c7ced9;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .wave::before {
+      content: "";
+      position: absolute;
+      left: 40px;
+      top: 11px;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--blue);
+      z-index: 2;
+      box-shadow: 0 0 0 4px rgba(23, 105, 255, 0.12);
+    }
+
+    .bar {
+      width: 3px;
+      border-radius: 999px;
+      background: currentColor;
+      flex: 0 0 3px;
+    }
+
+    .bar.blue { color: var(--blue); }
+    .bar.red { color: #ff4d4f; }
+
+    .player-actions {
+      justify-self: end;
+      display: flex;
+      gap: 20px;
+      color: #546176;
+    }
+
+    .summary-column {
+      overflow: hidden;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.025);
+      overflow: hidden;
+    }
+
+    .card.text-card {
+      padding: 22px 28px 24px;
+      min-height: 190px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      color: #111827;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .card-title .badge-icon {
+      width: 24px;
+      height: 24px;
+      color: var(--blue);
+    }
+
+    .edit-icon {
+      width: 18px;
+      height: 18px;
+      color: #667085;
+    }
+
+    .card p {
+      margin: 0 0 14px;
+      color: #202b3d;
+      font-size: 15.5px;
+      line-height: 1.68;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .table-card {
+      padding: 22px 26px 14px;
+    }
+
+    .grid-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      overflow: hidden;
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      background: #fff;
+      color: #283348;
+      font-size: 14px;
+    }
+
+    .grid-table th,
+    .grid-table td {
+      height: 42px;
+      padding: 0 16px;
+      border-right: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .grid-table th {
+      background: #fbfcfe;
+      color: #707b8e;
+      font-weight: 600;
+    }
+
+    .grid-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .grid-table th:last-child,
+    .grid-table td:last-child {
+      border-right: 0;
+      text-align: center;
+      padding: 0 10px;
+    }
+
+    .pill {
+      min-width: 30px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .pill.red {
+      border: 1px solid #ff8f8f;
+      color: #ff3b30;
+      background: #fff3f3;
+    }
+
+    .pill.orange {
+      border: 1px solid #ffc56f;
+      color: #f08a00;
+      background: #fff8eb;
+    }
+
+    .pill.blue {
+      color: var(--blue);
+      background: #eaf2ff;
+      border-radius: 999px;
+    }
+
+    .pill.gray {
+      color: #414b5b;
+      background: #eef1f5;
+      border-radius: 999px;
+    }
+
+    .add-action {
+      height: 36px;
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #475467;
+      font-size: 14px;
+    }
+
+    .risk {
+      padding: 24px 28px;
+      min-height: 170px;
+    }
+
+    .risk .card-title .badge-icon {
+      color: var(--orange);
+    }
+
+    .risk ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #1d2939;
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .expand {
+      display: inline-flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 1180px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        min-width: 1180px;
+        min-height: 850px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="chrome">
+        <div class="traffic" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="brand">本地会议纪要助手</div>
+      </div>
+
+      <div class="mode-switch" aria-label="视图切换">
+        <button class="active" type="button">整理视图</button>
+        <button type="button">文档视图</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="tool-button" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4h14v-4"/></svg>
+          导入音频
+        </button>
+        <button class="tool-button" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          导出
+        </button>
+        <button class="tool-button" type="button" aria-label="更多">•••</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <div class="primary-actions">
+          <button class="record-button" type="button"><span class="record-ring"></span>开始记录</button>
+          <button class="import-button" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4h14v-4"/></svg>
+            导入音频文件
+          </button>
+        </div>
+
+        <nav aria-label="会议库">
+          <p class="section-title">会议库</p>
+          <ul class="folder-list">
+            <li class="folder-item active"><span class="folder-icon"></span><span>全部会议</span><span class="count">42</span></li>
+            <li class="folder-item"><span class="folder-icon"></span><span>产品会议</span><span class="count">16</span></li>
+            <li class="folder-item"><span class="folder-icon"></span><span>项目评审</span><span class="count">9</span></li>
+            <li class="folder-item"><span class="folder-icon"></span><span>客户沟通</span><span class="count">8</span></li>
+            <li class="folder-item"><span class="folder-icon"></span><span>团队同步</span><span class="count">6</span></li>
+            <li class="folder-item"><span class="folder-icon"></span><span>技术分享</span><span class="count">3</span></li>
+          </ul>
+          <div class="add-line"><span class="plus">＋</span><span>新建文件夹</span></div>
+        </nav>
+
+        <section class="recent-wrap" aria-label="最近会议">
+          <p class="section-title">最近会议</p>
+          <ul class="recent-list">
+            <li class="recent-item active">
+              <span class="doc-icon"></span>
+              <span class="recent-main"><span class="recent-name">产品周会 2026-07-09</span><span class="recent-time">今天 10:37</span></span>
+              <span class="recent-count"></span>
+            </li>
+            <li class="recent-item">
+              <span class="doc-icon"></span>
+              <span class="recent-main"><span class="recent-name">项目评审会纪要</span><span class="recent-time">昨天 16:20</span></span>
+              <span class="recent-count">0</span>
+            </li>
+            <li class="recent-item green">
+              <span class="doc-icon"></span>
+              <span class="recent-main"><span class="recent-name">客户需求讨论会</span><span class="recent-time">昨天 09:15</span></span>
+              <span class="recent-count">0</span>
+            </li>
+            <li class="recent-item orange">
+              <span class="doc-icon"></span>
+              <span class="recent-main"><span class="recent-name">团队同步会 0707</span><span class="recent-time">07-07 17:42</span></span>
+              <span class="recent-count">0</span>
+            </li>
+            <li class="recent-item blue">
+              <span class="doc-icon"></span>
+              <span class="recent-main"><span class="recent-name">技术方案评审会</span><span class="recent-time">07-06 14:08</span></span>
+              <span class="recent-count">0</span>
+            </li>
+          </ul>
+        </section>
+
+        <footer class="sidebar-footer">
+          <ul class="bottom-nav">
+            <li class="bottom-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 4v16"/><path d="M4 9h16"/></svg><span>模板库</span></li>
+            <li class="bottom-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.8 1.8 0 0 0 .36 2l.05.05-2.12 2.12-.06-.05a1.8 1.8 0 0 0-2-.36 1.8 1.8 0 0 0-1 1.64V21h-3v-.1a1.8 1.8 0 0 0-1-1.64 1.8 1.8 0 0 0-2 .36l-.06.05-2.12-2.12.05-.05a1.8 1.8 0 0 0 .36-2 1.8 1.8 0 0 0-1.64-1H5v-3h.1a1.8 1.8 0 0 0 1.64-1 1.8 1.8 0 0 0-.36-2l-.05-.06 2.12-2.12.06.05a1.8 1.8 0 0 0 2 .36 1.8 1.8 0 0 0 1-1.64V3h3v.1a1.8 1.8 0 0 0 1 1.64 1.8 1.8 0 0 0 2-.36l.06-.05 2.12 2.12-.05.06a1.8 1.8 0 0 0-.36 2 1.8 1.8 0 0 0 1.64 1h.1v3h-.1a1.8 1.8 0 0 0-1.64 1Z"/></svg><span>设置</span></li>
+          </ul>
+          <div class="storage-bar"><span></span></div>
+          <div class="storage-text">本地存储已使用 12.4 GB / 100 GB</div>
+        </footer>
+      </aside>
+
+      <section class="workspace">
+        <div class="meeting-head">
+          <div>
+            <div class="meeting-title">
+              <h1>产品周会 2026-07-09</h1>
+              <svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.8 5.7 6.3.9-4.55 4.43 1.07 6.25L12 17.32 6.38 20.28l1.07-6.25L2.9 9.6l6.3-.9L12 3Z"/></svg>
+            </div>
+            <div class="meta">
+              <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"/></svg>2026-07-09 10:00 - 11:02</span>
+              <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-8 0v2"/><circle cx="12" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>8 位参与者</span>
+              <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>线上会议（本地记录）</span>
+            </div>
+          </div>
+          <button class="doc-action" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V8z"/><path d="M14 2v6h6"/><path d="M10 13h4"/><path d="M10 17h3"/></svg>
+            整理成文档
+          </button>
+        </div>
+
+        <div class="content-grid">
+          <section class="transcript" aria-label="转写内容">
+            <div class="transcript-tools">
+              <div class="tabs">
+                <button class="active" type="button">转写内容</button>
+                <button type="button">说话人</button>
+              </div>
+              <label class="search">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input aria-label="搜索转写内容" placeholder="搜索转写内容..." />
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>
+              </label>
+              <button class="small-square" type="button">···</button>
+            </div>
+
+            <div class="timeline">
+              <article class="line">
+                <div class="time">00:00:12</div>
+                <div class="avatar a1"></div>
+                <div class="line-main">
+                  <div class="speaker-row"><span class="speaker">张明</span><span class="host">主持人</span></div>
+                  <p class="line-text">大家好，开始今天的产品周会。先请 <a href="#">@李华</a> 同学同步一下上周的数据看板优化进展。</p>
+                </div>
+              </article>
+
+              <article class="line">
+                <div class="time">00:00:28</div>
+                <div class="avatar a2"></div>
+                <div class="line-main">
+                  <div class="speaker-row"><span class="speaker">李华</span></div>
+                  <p class="line-text">好的。上周完成了接口聚合，整体性能提升了 40% 左右，图表渲染还有一点点问题在排查。</p>
+                </div>
+                <span class="confidence">♧ 98%</span>
+              </article>
+
+              <article class="line">
+                <div class="time">00:01:03</div>
+                <div class="avatar a2"></div>
+                <div class="line-main">
+                  <div class="speaker-row"><span class="speaker">王芳</span></div>
+                  <p class="line-text">我补充一下导出功能的进展，我们已经打通了后端导出接口，前端页面还在开发中。</p>
+                </div>
+                <span class="confidence">♧ 94%</span>
+              </article>
+
+              <article class="line highlight">
+                <div class="time">00:01:36</div>
+                <div class="highlight-body">
+                  <div class="avatar a3"></div>
+                  <div class="line-main">
+                    <div class="speaker-row"><span class="speaker">陈强</span></div>
+                    <p class="line-text">用户反馈的批量导入失败问题，昨天定位到是文件格式校验的一个边界条件，我今天修复。</p>
+                  </div>
+                </div>
+                <span class="confidence">♧ 97%</span>
+              </article>
+
+              <article class="line">
+                <div class="time">00:02:07</div>
+                <div class="avatar a1"></div>
+                <div class="line-main">
+                  <div class="speaker-row"><span class="speaker">张明</span><span class="host">主持人</span></div>
+                  <p class="line-text">非常好，那版本计划我们确认一下，2.3.0 还是定在下周四发布吗？</p>
+                </div>
+                <span class="confidence">♧ 96%</span>
+              </article>
+
+              <article class="line">
+                <div class="time">00:02:25</div>
+                <div class="avatar a2"></div>
+                <div class="line-main">
+                  <div class="speaker-row"><span class="speaker">赵敏</span></div>
+                  <p class="line-text">没问题，我会在今天把发布说明和升级指南发出来。</p>
+                </div>
+                <span class="confidence">♧ 95%</span>
+              </article>
+            </div>
+
+            <div class="player">
+              <button class="play" type="button" aria-label="播放"></button>
+              <div class="duration">00:01:36 <span>/ 01:02:15</span></div>
+              <div class="speed">1.0×⌄ ↻</div>
+              <div class="wave" aria-hidden="true">
+                <span class="bar blue" style="height:8px"></span><span class="bar blue" style="height:10px"></span><span class="bar blue" style="height:13px"></span><span class="bar" style="height:7px"></span><span class="bar" style="height:15px"></span><span class="bar" style="height:12px"></span><span class="bar" style="height:18px"></span><span class="bar" style="height:10px"></span><span class="bar" style="height:24px"></span><span class="bar" style="height:13px"></span><span class="bar" style="height:8px"></span><span class="bar" style="height:16px"></span><span class="bar" style="height:22px"></span><span class="bar" style="height:9px"></span><span class="bar" style="height:13px"></span><span class="bar" style="height:19px"></span><span class="bar" style="height:7px"></span><span class="bar" style="height:20px"></span><span class="bar" style="height:11px"></span><span class="bar" style="height:14px"></span><span class="bar" style="height:25px"></span><span class="bar" style="height:10px"></span><span class="bar" style="height:17px"></span><span class="bar" style="height:12px"></span><span class="bar" style="height:20px"></span><span class="bar" style="height:8px"></span><span class="bar" style="height:13px"></span><span class="bar" style="height:18px"></span><span class="bar" style="height:10px"></span><span class="bar" style="height:15px"></span><span class="bar" style="height:22px"></span><span class="bar" style="height:9px"></span><span class="bar" style="height:16px"></span><span class="bar" style="height:12px"></span><span class="bar" style="height:20px"></span><span class="bar" style="height:7px"></span><span class="bar" style="height:15px"></span><span class="bar" style="height:24px"></span><span class="bar red" style="height:16px"></span><span class="bar red" style="height:22px"></span><span class="bar red" style="height:18px"></span><span class="bar" style="height:10px"></span><span class="bar" style="height:15px"></span><span class="bar" style="height:19px"></span><span class="bar" style="height:8px"></span><span class="bar" style="height:20px"></span><span class="bar" style="height:13px"></span><span class="bar" style="height:17px"></span><span class="bar" style="height:11px"></span><span class="bar" style="height:23px"></span><span class="bar" style="height:9px"></span><span class="bar" style="height:15px"></span><span class="bar" style="height:20px"></span><span class="bar" style="height:12px"></span><span class="bar" style="height:18px"></span><span class="bar" style="height:10px"></span><span class="bar" style="height:22px"></span><span class="bar" style="height:12px"></span><span class="bar" style="height:17px"></span><span class="bar" style="height:9px"></span><span class="bar" style="height:15px"></span>
+              </div>
+              <div class="player-actions">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H7l-4 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+              </div>
+            </div>
+          </section>
+
+          <section class="summary-column" aria-label="会议整理结果">
+            <article class="card text-card">
+              <div class="card-head">
+                <h2 class="card-title">
+                  <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>
+                  会议总结
+                </h2>
+                <svg class="edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </div>
+              <p>本次会议回顾了上周产品开发进展，重点讨论了 2.3.0 版本功能上线计划、用户反馈处理进展以及下周的工作安排。</p>
+              <p>会议决定优先推进数据看板优化和导出功能，并明确了相关负责人和完成时间。</p>
+            </article>
+
+            <article class="card table-card">
+              <div class="card-head">
+                <h2 class="card-title">
+                  <svg class="badge-icon" style="color: var(--green)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+                  决策事项
+                </h2>
+                <svg class="edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </div>
+              <table class="grid-table">
+                <colgroup>
+                  <col style="width: 58%" />
+                  <col style="width: 17%" />
+                  <col style="width: 18%" />
+                  <col style="width: 7%" />
+                </colgroup>
+                <thead>
+                  <tr><th>决策内容</th><th>决策人</th><th>决策时间</th><th></th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>2.3.0 版本发布时间定为 7 月 23 日（周四）</td><td>张明</td><td>2026-07-09</td><td>♲</td></tr>
+                  <tr><td>优先推进数据看板优化和导出功能</td><td>全体</td><td>2026-07-09</td><td>♲</td></tr>
+                  <tr><td>用户反馈中“批量导入失败”问题本周内修复并发布补丁</td><td>陈强</td><td>2026-07-09</td><td>♲</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article class="card table-card">
+              <div class="card-head">
+                <h2 class="card-title">
+                  <svg class="badge-icon" style="color: var(--purple)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  行动项
+                </h2>
+                <svg class="edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </div>
+              <table class="grid-table">
+                <colgroup>
+                  <col style="width: 43%" />
+                  <col style="width: 14%" />
+                  <col style="width: 19%" />
+                  <col style="width: 12%" />
+                  <col style="width: 12%" />
+                  <col style="width: 6%" />
+                </colgroup>
+                <thead>
+                  <tr><th>任务</th><th>负责人</th><th>截止时间</th><th>优先级</th><th>状态</th><th></th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>数据看板性能优化</td><td>李华</td><td>2026-07-16</td><td><span class="pill red">高</span></td><td><span class="pill blue">进行中</span></td><td>♲</td></tr>
+                  <tr><td>导出推进（支持 Excel）前端页面开发</td><td>王芳</td><td>2026-07-17</td><td><span class="pill red">高</span></td><td><span class="pill gray">未开始</span></td><td>♲</td></tr>
+                  <tr><td>批量导入失败问题修复</td><td>陈强</td><td>2026-07-12</td><td><span class="pill orange">中</span></td><td><span class="pill blue">进行中</span></td><td>♲</td></tr>
+                  <tr><td>撰写 2.3.0 版本更新说明</td><td>赵敏</td><td>2026-07-20</td><td><span class="pill orange">中</span></td><td><span class="pill gray">未开始</span></td><td>♲</td></tr>
+                </tbody>
+              </table>
+              <button class="add-action" type="button">＋ 添加行动项</button>
+            </article>
+
+            <article class="card risk">
+              <div class="card-head">
+                <h2 class="card-title">
+                  <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                  风险与问题
+                </h2>
+                <span class="expand">
+                  <svg class="edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  <svg class="edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M9 21H3v-6"/></svg>
+                </span>
+              </div>
+              <ul>
+                <li>图表渲染在大数据量场景下偶现卡顿，需进一步排查性能瓶颈。</li>
+                <li>批量导入的文件格式校验存在边界条件，已定位并修复，需回归验证。</li>
+              </ul>
+            </article>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

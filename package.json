@@ -1,0 +1,83 @@
+{
+  "name": "local-meeting-minutes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"node src/server.js\" \"vite --host 0.0.0.0\"",
+    "build": "vite build",
+    "test": "node --test test/*.test.js",
+    "eval:transcript": "node scripts/evaluate-transcript.js",
+    "eval:prepare": "node scripts/create-speaker-evaluation-pack.js",
+    "start": "NODE_ENV=production node src/server.js",
+    "electron:dev": "npm run build && electron .",
+    "pack:mac": "npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dir",
+    "dist:mac": "npm run build && electron-builder --mac dmg zip",
+    "dist:win": "npm run build && electron-builder --win nsis zip",
+    "dist:linux": "npm run build && electron-builder --linux AppImage deb",
+    "check": "tsc -p tsconfig.json --noEmit && node --check electron/main.cjs && node --check src/server.js && node --check src/config.js && node --check src/storage.js && node --check src/textRepository.js && node --check src/audio.js && node --check src/diarization.js && node --check src/alignment.js && node --check src/punctuationProcessor.js && node --check src/hybridTranscription.js && node --check src/supplementalTranscription.js && node --check src/evaluation.js && node --check scripts/evaluate-transcript.js && node --check scripts/create-speaker-evaluation-pack.js && node --check scripts/rebuild-transcript-preview.js && node --check src/dialogueOrganizer.js && node --check src/prompts.js && node --check src/markdown.js && node --check src/providers/openrouter.js && node --check src/providers/localQwenAsr.js && node --check src/localQwenAsrManager.js && node --check src/localDiarizationManager.js"
+  },
+  "build": {
+    "appId": "com.local.meetingminutes",
+    "productName": "本地会议纪要助手",
+    "directories": {
+      "output": "release"
+    },
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "files": [
+      "dist/**/*",
+      "src/**/*",
+      "scripts/**/*",
+      "electron/**/*",
+      "package.json",
+      ".env.example"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ]
+    },
+    "linux": {
+      "category": "Office",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    },
+    "dmg": {
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    }
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "ffmpeg-static": "^5.3.0",
+    "multer": "^2.2.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "concurrently": "^10.0.3",
+    "electron": "^43.1.0",
+    "electron-builder": "^26.15.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.1.4"
+  }
+}

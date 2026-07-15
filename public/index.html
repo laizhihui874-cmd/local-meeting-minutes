@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>本地会议纪要助手</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <div class="app-window" id="appWindow">
+      <header class="titlebar" aria-label="应用标题栏">
+        <div class="traffic-lights" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <h1>本地会议纪要助手</h1>
+        <div class="status-chip" id="keyStatus">读取配置中</div>
+      </header>
+
+      <main id="main" class="app-body">
+        <aside class="sidebar" aria-label="主导航">
+          <div class="compact-logo" aria-hidden="true">纪</div>
+
+          <div class="expanded-header">
+            <div class="brand-pill">会议纪要</div>
+            <label class="search-box" for="meetingSearch">
+              <span aria-hidden="true">⌕</span>
+              <input id="meetingSearch" type="search" placeholder="搜索转写内容..." autocomplete="off" />
+            </label>
+          </div>
+
+          <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="展开或收起侧栏">‹</button>
+
+          <nav class="main-nav" aria-label="主导航">
+            <button class="nav-button active" type="button" data-view="home" aria-label="首页">
+              <span class="nav-icon" aria-hidden="true">⌂</span>
+              <span class="nav-label">首页</span>
+            </button>
+            <button class="nav-button record-nav" id="startNavButton" type="button" aria-label="导入音频">
+              <span class="nav-icon" aria-hidden="true">●</span>
+              <span class="nav-label">导入音频</span>
+            </button>
+            <button class="nav-button import-nav" id="importNavButton" type="button" aria-label="选择文件">
+              <span class="nav-icon" aria-hidden="true">⇧</span>
+              <span class="nav-label">选择文件</span>
+            </button>
+            <button class="nav-button" type="button" data-view="workspace" aria-label="任务结果">
+              <span class="nav-icon" aria-hidden="true">▧</span>
+              <span class="nav-label">任务结果</span>
+            </button>
+            <button class="nav-button" type="button" data-view="settings" aria-label="设置">
+              <span class="nav-icon" aria-hidden="true">⚙</span>
+              <span class="nav-label">设置</span>
+            </button>
+            <button class="nav-button" id="aboutNavButton" type="button" aria-label="关于">
+              <span class="nav-icon" aria-hidden="true">ⓘ</span>
+              <span class="nav-label">关于</span>
+            </button>
+          </nav>
+
+          <div class="expanded-meetings" aria-label="会议列表">
+            <h2>任务结果</h2>
+            <button class="meeting-item active" type="button" data-view="workspace">
+              <span aria-hidden="true">□</span>
+              <span>会议总结报告</span>
+            </button>
+          </div>
+
+          <div class="expanded-actions">
+            <button class="wide-action red-action" id="expandedStartButton" type="button">
+              <span aria-hidden="true">●</span>
+              导入音频
+            </button>
+            <button class="wide-action blue-action" id="expandedImportButton" type="button">
+              <span aria-hidden="true">⇧</span>
+              选择文件
+            </button>
+            <button class="wide-action gray-action" type="button" data-view="settings">
+              <span aria-hidden="true">⚙</span>
+              设置
+            </button>
+            <button class="wide-action gray-action" id="expandedAboutButton" type="button">
+              <span aria-hidden="true">ⓘ</span>
+              关于
+            </button>
+            <div class="version-label">v0.1.0</div>
+          </div>
+        </aside>
+
+        <section class="view home-view active" id="homeView" aria-labelledby="home-title">
+          <div class="home-empty">
+            <h2 id="home-title">本地会议纪要助手</h2>
+            <p>导入录音，生成转写稿、会议纪要、行动项和结构化 JSON。</p>
+          </div>
+
+          <div class="floating-recorder" aria-label="快速操作">
+            <button class="round-record" id="floatingStartButton" type="button" aria-label="导入音频">
+              <span aria-hidden="true">●</span>
+            </button>
+            <button class="more-button" id="floatingImportButton" type="button" aria-label="选择文件">•••</button>
+          </div>
+        </section>
+
+        <section class="view workspace-view" id="workspaceView" aria-labelledby="workspace-title" hidden>
+          <div class="recording-strip">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="jobIdLabel">暂无任务</span>
+            <div class="progress-wrap" aria-label="处理进度">
+              <div class="progress-bar">
+                <div id="progressFill"></div>
+              </div>
+              <strong id="progressText">0%</strong>
+            </div>
+          </div>
+
+          <div class="workspace-grid">
+            <section class="transcript-pane" aria-labelledby="workspace-title">
+              <div class="pane-toolbar">
+                <div>
+                  <p class="pane-kicker">转写</p>
+                  <h2 id="workspace-title">实时转写</h2>
+                </div>
+                <div class="tool-row">
+                  <button class="tool-button" id="copyTranscriptButton" type="button" disabled>复制</button>
+                  <div class="task-controls" id="taskControls" hidden>
+                    <button class="tool-button" id="pauseButton" type="button">暂停</button>
+                    <button class="tool-button" id="resumeButton" type="button">继续</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="stateBox" class="state-box">
+                上传一段会议录音，任务创建后会在这里显示进度和下载入口。
+              </div>
+
+              <div class="transcript-scroll">
+                <div class="segments" id="segments">
+                  <p class="empty-state">还没有任务结果。</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="summary-pane" aria-labelledby="summary-title">
+              <div class="pane-toolbar summary-toolbar">
+                <div>
+                  <p class="pane-kicker">纪要</p>
+                  <h2 id="summary-title">会议纪要</h2>
+                </div>
+
+                <div class="summary-actions">
+                  <span class="summary-tool">中文</span>
+                  <span class="summary-tool">OpenRouter</span>
+                  <span class="summary-tool">Markdown</span>
+                </div>
+              </div>
+
+              <div class="downloads" id="downloads" hidden>
+                <a id="minutesLink" href="#">会议纪要</a>
+                <a id="transcriptLink" href="#">转写稿</a>
+                <a id="actionsLink" href="#">行动项</a>
+                <a id="diarizationLink" href="#">说话人</a>
+                <a id="jsonLink" href="#">JSON</a>
+              </div>
+
+              <div class="preview-tabs" role="tablist" aria-label="纪要预览">
+                <button class="tab-button active" type="button" data-preview-tab="merged" role="tab" aria-selected="true">合并结果</button>
+                <button class="tab-button" type="button" data-preview-tab="speakers" role="tab" aria-selected="false">说话人</button>
+                <button class="tab-button" type="button" data-preview-tab="markdown" role="tab" aria-selected="false">纪要格式</button>
+              </div>
+
+              <div class="summary-scroll">
+                <div class="preview-panel" id="previewPanel">
+                  <p class="empty-state">处理完成后，这里会显示结构化纪要。</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view settings-view" id="settingsView" aria-labelledby="settings-title" hidden>
+          <header class="settings-header">
+            <button class="back-button" type="button" data-view="home">← 返回</button>
+            <h2 id="settings-title">设置</h2>
+          </header>
+
+          <div class="settings-tabs" role="tablist" aria-label="设置分类">
+            <button class="settings-tab active" type="button" data-settings-tab="overview">总览</button>
+            <button class="settings-tab" type="button" data-settings-tab="audio">音频处理</button>
+            <button class="settings-tab" type="button" data-settings-tab="transcription">转写</button>
+            <button class="settings-tab" type="button" data-settings-tab="summary">纪要</button>
+            <button class="settings-tab" type="button" data-settings-tab="speakers">说话人</button>
+          </div>
+
+          <div class="settings-scroll">
+            <form id="settingsForm" class="settings-form">
+              <div class="settings-pane active" data-settings-pane="overview">
+                <section class="settings-card">
+                  <div class="settings-card-head">
+                    <div>
+                      <h3>运行配置</h3>
+                      <p>这些设置会保存到本机 <code>data/app-settings.json</code>，并作为导入任务的默认值。</p>
+                    </div>
+                    <button class="outline-button" id="settingsImportButton" type="button">导入音频</button>
+                  </div>
+
+                  <div class="settings-grid">
+                    <label class="settings-field">
+                      <span>会议标题默认值</span>
+                      <input id="settingsMeetingTitle" name="meetingTitle" type="text" placeholder="会议纪要" />
+                    </label>
+                    <label class="settings-field">
+                      <span>服务地址</span>
+                      <input value="http://localhost:3100" type="text" disabled />
+                    </label>
+                    <label class="settings-field">
+                      <span>模型供应商</span>
+                      <input id="settingsProvider" value="openrouter" type="text" disabled />
+                    </label>
+                    <label class="settings-field">
+                      <span>API key 状态</span>
+                      <input id="settingsApiKeyStatus" value="读取中" type="text" disabled />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3>OpenRouter 凭据</h3>
+                  <p>如果填写并保存 API key，它会以明文保存在本机项目目录。留空保存不会覆盖已有 key。</p>
+                  <div class="settings-grid">
+                    <label class="settings-field span-2">
+                      <span>Base URL</span>
+                      <input id="settingsBaseUrlInput" name="baseUrl" type="url" placeholder="https://openrouter.ai/api/v1" />
+                    </label>
+                    <label class="settings-field span-2">
+                      <span>API key</span>
+                      <input id="settingsApiKeyInput" name="apiKey" type="password" placeholder="留空表示不修改已保存的 key" autocomplete="off" />
+                    </label>
+                  </div>
+                  <label class="check-row">
+                    <input id="clearSavedApiKey" name="clearApiKey" type="checkbox" />
+                    <span>保存时清除本机已保存的 API key</span>
+                  </label>
+                </section>
+
+                <section class="settings-card">
+                  <h3>任务数据</h3>
+                  <p>每个导入任务都会保存原始文件、切片、模型响应和最终输出。</p>
+                  <div class="storage-box">
+                    <strong>任务目录</strong>
+                    <code>data/jobs/&lt;jobId&gt;</code>
+                  </div>
+                  <ul class="settings-list">
+                    <li><strong>job.json</strong><span>任务状态、配置、进度和日志</span></li>
+                    <li><strong>original-*</strong><span>上传的原始会议录音</span></li>
+                    <li><strong>segments/</strong><span>按分钟数切出的音频片段</span></li>
+                    <li><strong>raw-responses/</strong><span>模型原始响应，便于排查</span></li>
+                    <li><strong>meeting-minutes.md</strong><span>会议纪要输出文件</span></li>
+                    <li><strong>result.json</strong><span>完整结构化结果</span></li>
+                  </ul>
+                </section>
+              </div>
+
+              <div class="settings-pane" data-settings-pane="audio" hidden>
+                <section class="settings-card">
+                  <h3>音频导入</h3>
+                  <p>当前项目主流程是导入已有会议录音后异步生成结果。</p>
+                  <div class="pill-list" aria-label="支持的音视频格式">
+                    <span>MP3</span><span>M4A</span><span>WAV</span><span>MP4</span><span>MOV</span><span>AAC</span><span>FLAC</span><span>OGG</span><span>WebM</span>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3>切片处理</h3>
+                  <p>长录音会先切片，再逐段转写。这里保存的是导入弹窗的默认值。</p>
+                  <div class="settings-grid">
+                    <label class="settings-field">
+                      <span>默认切片分钟数</span>
+                      <input id="settingsSegmentMinutes" name="segmentMinutes" type="number" min="1" max="15" step="1" />
+                    </label>
+                    <label class="settings-field">
+                      <span>默认输出语言</span>
+                      <select id="settingsOutputLanguage" name="outputLanguage">
+                        <option value="zh-CN">中文</option>
+                        <option value="en">English</option>
+                        <option value="ja">日本語</option>
+                      </select>
+                    </label>
+                    <label class="settings-field">
+                      <span>上传限制</span>
+                      <input value="单文件 1GB" type="text" disabled />
+                    </label>
+                    <label class="settings-field">
+                      <span>暂停逻辑</span>
+                      <input value="当前片段完成后暂停" type="text" disabled />
+                    </label>
+                  </div>
+                </section>
+              </div>
+
+              <div class="settings-pane" data-settings-pane="transcription" hidden>
+                <section class="settings-card">
+                  <h3>转写模型</h3>
+                  <p>支持 OpenRouter 的音频转写接口，也支持可接收音频输入的 chat completions 模型。</p>
+                  <div class="settings-grid">
+                    <label class="settings-field span-2">
+                      <span>默认转写模型</span>
+                      <input id="settingsTranscriptionModel" name="transcriptionModel" type="text" placeholder="qwen/qwen3-asr-flash-2026-02-10" />
+                    </label>
+                    <label class="settings-field">
+                      <span>audio-&gt;transcription</span>
+                      <input value="走 /audio/transcriptions" type="text" disabled />
+                    </label>
+                    <label class="settings-field">
+                      <span>text+audio-&gt;text</span>
+                      <input value="走 chat completions 音频输入" type="text" disabled />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3>转写预览</h3>
+                  <p>每个片段完成后会立即出现在左侧转写栏，可搜索、复制，也会作为纪要整理的输入。</p>
+                  <ul class="settings-list">
+                    <li><strong>片段时间段</strong><span>展示每段音频所在范围</span></li>
+                    <li><strong>片段摘要</strong><span>用于快速查看每段内容</span></li>
+                    <li><strong>完整转写</strong><span>保存在转写稿输出中</span></li>
+                  </ul>
+                </section>
+              </div>
+
+              <div class="settings-pane" data-settings-pane="summary" hidden>
+                <section class="settings-card">
+                  <h3>会议纪要模型</h3>
+                  <p>所有片段转写完成后，系统会把内容合并，再用纪要模型生成结构化结果。</p>
+                  <div class="settings-grid">
+                    <label class="settings-field span-2">
+                      <span>默认纪要模型</span>
+                      <input id="settingsMinutesModel" name="minutesModel" type="text" placeholder="deepseek/deepseek-v4-flash" />
+                    </label>
+                    <label class="settings-field span-2">
+                      <span>结构化字段</span>
+                      <input value="摘要、讨论要点、决策、行动项、待确认问题、风险" type="text" disabled />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3>输出文件</h3>
+                  <p>处理完成后，右侧下载区会提供项目真实生成的文件。</p>
+                  <ul class="settings-list">
+                    <li><strong>meeting-minutes.md</strong><span>完整会议纪要</span></li>
+                    <li><strong>transcript.md</strong><span>完整转写稿</span></li>
+                    <li><strong>action-items.md</strong><span>行动项列表</span></li>
+                    <li><strong>result.json</strong><span>完整结构化数据</span></li>
+                  </ul>
+                </section>
+              </div>
+
+              <div class="settings-pane" data-settings-pane="speakers" hidden>
+                <section class="settings-card">
+                  <h3>本地说话人分离</h3>
+                  <p>这是可选能力，只做音色聚类，不识别真实姓名。这里保存的是导入任务的默认值。</p>
+                  <div class="settings-grid">
+                    <label class="settings-field">
+                      <span>默认说话人分离</span>
+                      <select id="settingsDiarizationProvider" name="diarizationProvider">
+                        <option value="none">关闭</option>
+                        <option value="pyannote-local">pyannote 本地</option>
+                        <option value="nemo-local">NeMo 本地</option>
+                      </select>
+                    </label>
+                    <label class="settings-field">
+                      <span>默认说话人数</span>
+                      <input id="settingsSpeakerCount" name="speakerCount" type="number" min="0" max="12" step="1" />
+                    </label>
+                    <label class="settings-field">
+                      <span>默认分离模式</span>
+                      <select id="settingsDiarizationMode" name="diarizationMode">
+                        <option value="auto">自动</option>
+                        <option value="fast">快速模式</option>
+                        <option value="full">完整模式</option>
+                      </select>
+                    </label>
+                    <label class="settings-field">
+                      <span>默认运行设备</span>
+                      <select id="settingsDiarizationDevice" name="diarizationDevice">
+                        <option value="auto">自动</option>
+                        <option value="mps">MPS</option>
+                        <option value="cpu">CPU</option>
+                        <option value="cuda">CUDA</option>
+                      </select>
+                    </label>
+                    <label class="settings-field">
+                      <span>默认超时分钟数</span>
+                      <input id="settingsDiarizationTimeoutMinutes" name="diarizationTimeoutMinutes" type="number" min="5" max="120" step="5" />
+                    </label>
+                    <label class="settings-field span-2">
+                      <span>输出文件</span>
+                      <input value="diarization/speaker-segments.json" type="text" disabled />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="settings-card">
+                  <h3>依赖说明</h3>
+                  <p>只有选择本地说话人分离时才需要安装对应 Python 依赖。</p>
+                  <ul class="settings-list">
+                    <li><strong>pyannote</strong><span>需要 <code>scripts/diarization/requirements-pyannote.txt</code>，部分模型需要 PYANNOTE_AUTH_TOKEN</span></li>
+                    <li><strong>NeMo</strong><span>需要 <code>scripts/diarization/requirements-nemo.txt</code>，适合 4 人以内场景</span></li>
+                  </ul>
+                </section>
+              </div>
+
+              <div class="settings-savebar">
+                <span id="settingsSaveStatus">设置会保存到本机 data/app-settings.json</span>
+                <button class="outline-button" type="button" id="reloadSettingsButton">重新读取</button>
+                <button class="import-button" type="submit" id="saveSettingsButton">保存设置</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal import-modal" id="importDialog">
+      <form id="jobForm" class="job-form">
+        <button class="modal-close" id="closeImportDialog" type="button" aria-label="关闭">×</button>
+        <header class="modal-header">
+          <span class="modal-icon" aria-hidden="true">⇧</span>
+          <div>
+            <h2>导入会议录音</h2>
+            <p>上传音频或视频文件，生成转写稿、会议纪要和行动项。</p>
+          </div>
+        </header>
+
+        <label class="drop-zone">
+          <span class="file-glyph" aria-hidden="true">♫</span>
+          <span class="select-file-button">选择音频文件</span>
+          <input id="audio" name="audio" type="file" accept=".mp3,.m4a,.wav,.mp4,.mov,.aac,.flac,.ogg,.webm,audio/*,video/mp4,video/quicktime" required />
+          <span class="file-types">MP3, M4A, WAV, MP4, MOV, AAC, FLAC, OGG, WebM</span>
+        </label>
+
+        <details class="config-drawer modal-fields">
+          <summary>处理设置</summary>
+
+          <label class="field">
+            <span>会议标题</span>
+            <input name="meetingTitle" type="text" value="会议纪要" />
+          </label>
+
+          <div class="split-fields">
+            <label class="field">
+              <span>切片分钟数</span>
+              <input name="segmentMinutes" type="number" min="1" max="15" value="5" />
+            </label>
+
+            <label class="field">
+              <span>输出语言</span>
+              <select name="outputLanguage">
+                <option value="zh-CN">中文</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="config-drawer">
+            <summary>模型和接口设置</summary>
+
+            <label class="field">
+              <span>转写模型</span>
+              <input id="transcriptionModel" name="transcriptionModel" type="text" placeholder="qwen/qwen3-asr-flash-2026-02-10" />
+            </label>
+
+            <label class="field">
+              <span>纪要模型</span>
+              <input id="minutesModel" name="minutesModel" type="text" placeholder="deepseek/deepseek-v4-flash" />
+            </label>
+
+            <div class="split-fields">
+              <label class="field">
+                <span>说话人分离</span>
+                <select id="diarizationProvider" name="diarizationProvider">
+                  <option value="none">关闭</option>
+                  <option value="pyannote-local">pyannote 本地</option>
+                  <option value="nemo-local">NeMo 本地</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>说话人数</span>
+                <input name="speakerCount" type="number" min="0" max="12" value="0" />
+              </label>
+            </div>
+
+            <div class="split-fields">
+              <label class="field">
+                <span>分离模式</span>
+                <select id="diarizationMode" name="diarizationMode">
+                  <option value="auto">自动</option>
+                  <option value="fast">快速模式</option>
+                  <option value="full">完整模式</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>运行设备</span>
+                <select id="diarizationDevice" name="diarizationDevice">
+                  <option value="auto">自动</option>
+                  <option value="mps">MPS</option>
+                  <option value="cpu">CPU</option>
+                  <option value="cuda">CUDA</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>本地分离超时分钟数</span>
+              <input id="diarizationTimeoutMinutes" name="diarizationTimeoutMinutes" type="number" min="5" max="120" step="5" value="30" />
+            </label>
+
+            <label class="field">
+              <span>Base URL</span>
+              <input id="baseUrl" name="baseUrl" type="url" placeholder="https://openrouter.ai/api/v1" />
+            </label>
+
+            <label class="field">
+              <span>API key</span>
+              <input name="apiKey" type="password" placeholder="可留空，使用 .env" autocomplete="off" />
+            </label>
+          </details>
+        </details>
+
+        <footer class="modal-footer">
+          <button class="cancel-button" id="cancelImportDialog" type="button">取消</button>
+          <button class="import-button" type="submit">
+            <span aria-hidden="true">⇧</span>
+            开始处理
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="modal about-modal" id="aboutDialog">
+      <button class="modal-close" id="closeAboutDialog" type="button" aria-label="关闭">×</button>
+      <div class="about-content">
+        <div class="about-logo">纪要</div>
+        <p class="about-version">v0.1.0</p>
+        <p class="about-line">本地运行的会议录音处理工具，通过 OpenRouter 生成转写稿、会议纪要、行动项和结构化 JSON。</p>
+
+        <h2>当前项目能力</h2>
+        <div class="feature-grid">
+          <article>
+            <h3>本地任务目录</h3>
+            <p>原始文件、切片、模型响应和输出文件都保存在 <code>data/jobs</code>。</p>
+          </article>
+          <article>
+            <h3>OpenRouter 模型</h3>
+            <p>可分别配置转写模型和纪要模型，API key 可来自 <code>.env</code> 或导入弹窗。</p>
+          </article>
+          <article>
+            <h3>分段处理</h3>
+            <p>长录音会先切片，处理过程中可以暂停和继续。</p>
+          </article>
+          <article>
+            <h3>可选说话人分离</h3>
+            <p>支持 pyannote 和 NeMo 的本地说话人聚类结果。</p>
+          </article>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
