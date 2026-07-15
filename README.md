@@ -10,7 +10,11 @@ MeetQuill 是一款面向长录音和多人会议的桌面应用。它可以使�
 
 ## 界面预览
 
+### 当前工作台
+
 ![MeetQuill 工作台](assets/screenshots/workbench.png)
+
+### 导入与处理设置
 
 ![导入录音](assets/screenshots/import-dialog.png)
 
